@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Clinical Coding Quiz</title>
+  <style>
+    :root {
+      --green-dark: #456c2f;
+      --green: #5d8a3d;
+      --green-light: #eef5e7;
+      --border: #d7e2cf;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --white: #ffffff;
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: #f6f8f4;
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    .wrap {
+      max-width: 1000px;
+      margin: 32px auto;
+      padding: 0 20px 40px;
+    }
+
+    .header {
+      background: var(--white);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      border: 1px solid var(--border);
+      margin-bottom: 24px;
+    }
+
+    .header-top {
+      padding: 16px 24px 0;
+      color: var(--green);
+      font-size: 14px;
+    }
+
+    .title-bar {
+      background: linear-gradient(90deg, var(--green-dark), var(--green));
+      color: var(--white);
+      padding: 18px 24px;
+      font-size: 38px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+    }
+
+    .header-body {
+      padding: 20px 24px 24px;
+    }
+
+    .header-body p {
+      margin: 0;
+      font-size: 20px;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    button {
+      appearance: none;
+      border: none;
+      border-radius: 10px;
+      padding: 11px 16px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+
+    button:hover { transform: translateY(-1px); }
+
+    .btn-primary {
+      background: var(--green);
+      color: var(--white);
+    }
+
+    .btn-secondary {
+      background: #e8efe1;
+      color: var(--green-dark);
+      border: 1px solid var(--border);
+    }
+
+    .quiz-grid {
+      display: grid;
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 16px 20px;
+      background: var(--green-light);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .q-number {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 34px;
+      height: 34px;
+      padding: 0 10px;
+      border-radius: 999px;
+      background: var(--green);
+      color: var(--white);
+      font-weight: 700;
+      font-size: 15px;
+    }
+
+    .scenario {
+      flex: 1;
+      font-size: 22px;
+      font-weight: 700;
+    }
+
+    .card-body {
+      padding: 20px;
+    }
+
+    .choices {
+      display: grid;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .choice {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      padding: 14px 14px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #fbfcfa;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .choice:hover {
+      border-color: var(--green);
+      background: #f4f8f0;
+    }
+
+    .choice input {
+      margin-top: 4px;
+      transform: scale(1.15);
+      accent-color: var(--green);
+    }
+
+    .choice strong {
+      display: block;
+      font-size: 16px;
+      margin-bottom: 2px;
+    }
+
+    .choice span {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .feedback {
+      margin-top: 16px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      display: none;
+      border: 1px solid transparent;
+      font-size: 15px;
+    }
+
+    .feedback.show { display: block; }
+
+    .feedback.correct {
+      background: #edf8ea;
+      border-color: #b7d8af;
+      color: #24481f;
+    }
+
+    .feedback.incorrect {
+      background: #fff5f5;
+      border-color: #edc4c4;
+      color: #7a2525;
+    }
+
+    .answer-pill {
+      display: inline-block;
+      margin-top: 8px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(93, 138, 61, 0.12);
+      color: var(--green-dark);
+      font-weight: 700;
+    }
+
+    .score-box {
+      margin-top: 24px;
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+      padding: 22px 24px;
+    }
+
+    .score-box h2 {
+      margin: 0 0 8px;
+      font-size: 28px;
+    }
+
+    .score-box p {
+      margin: 0;
+      font-size: 18px;
+    }
+
+    .footnote {
+      margin-top: 18px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    @media (max-width: 700px) {
+      .title-bar { font-size: 28px; }
+      .header-body p, .scenario { font-size: 18px; }
+      .card-head { align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="header">
+      <div class="header-top">Post Acute Behavioral Health · Provider Onboarding Handbook</div>
+      <div class="title-bar">Clinical Coding Quiz</div>
+      <div class="header-body">
+        <p>Test your knowledge with these SNF scenarios. Select your answer, then click <strong>Check Answer</strong> to reveal the rationale.</p>
+        <div class="controls">
+          <button class="btn-primary" id="gradeAllBtn">Grade Full Quiz</button>
+          <button class="btn-secondary" id="showAllBtn">Show All Answers</button>
+          <button class="btn-secondary" id="resetBtn">Reset Quiz</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="quiz-grid" id="quiz"></section>
+
+    <section class="score-box" id="scoreBox" style="display:none;">
+      <h2>Quiz Score</h2>
+      <p id="scoreText"></p>
+      <div class="footnote">This quiz is a training aid and does not replace payer rules, CMS guidance, or current CPT documentation requirements. Billing still lives and dies on documentation. No pressure.</div>
+    </section>
+  </div>
+
+  <script>
+    const questions = [
+      {
+        scenario: 'Stable depression, no medication changes',
+        choices: [
+          { label: 'A. 99308', note: 'Low complexity follow-up' },
+          { label: 'B. 99309', note: 'Moderate complexity follow-up' },
+          { label: 'C. 99310', note: 'High complexity follow-up' }
+        ],
+        correct: 0,
+        explanation: 'Stable condition with no changes supports low MDM. This scenario fits 99308.'
+      },
+      {
+        scenario: 'Worsening anxiety, SSRI increased',
+        choices: [
+          { label: 'A. 99308', note: 'Low complexity follow-up' },
+          { label: 'B. 99309', note: 'Moderate complexity follow-up' },
+          { label: 'C. 99310', note: 'High complexity follow-up' }
+        ],
+        correct: 1,
+        explanation: 'Prescription drug management raises risk to moderate MDM. This scenario fits 99309.'
+      },
+      {
+        scenario: 'Patient aggressive, requires emergency medication',
+        choices: [
+          { label: 'A. 99308', note: 'Low complexity follow-up' },
+          { label: 'B. 99309', note: 'Moderate complexity follow-up' },
+          { label: 'C. 99310', note: 'High complexity follow-up' }
+        ],
+        correct: 2,
+        explanation: 'Safety risk, acute escalation, and emergency intervention support high MDM. This scenario fits 99310.'
+      },
+      {
+        scenario: 'Depression follow-up with 45-minute CBT session',
+        choices: [
+          { label: 'A. 99308 only', note: 'Low complexity E/M only' },
+          { label: 'B. 99309 only', note: 'Moderate complexity E/M only' },
+          { label: 'C. 99309 + 90834', note: 'E/M plus psychotherapy add-on/service pairing' }
+        ],
+        correct: 2,
+        explanation: 'Medication management plus a structured 45-minute psychotherapy session supports both codes: 99309 + 90834.'
+      },
+      {
+        scenario: 'Stable patient, reviewed labs and discussed with nursing',
+        choices: [
+          { label: 'A. 99308', note: 'Low complexity follow-up' },
+          { label: 'B. 99309', note: 'Moderate complexity follow-up' },
+          { label: 'C. 99310', note: 'High complexity follow-up' }
+        ],
+        correct: 0,
+        explanation: 'Reviewing data does not automatically change the level if the condition and risk remain stable. This still fits 99308.'
+      }
+    ];
+
+    const quizEl = document.getElementById('quiz');
+    const scoreBox = document.getElementById('scoreBox');
+    const scoreText = document.getElementById('scoreText');
+
+    function renderQuiz() {
+      quizEl.innerHTML = '';
+
+      questions.forEach((q, index) => {
+        const card = document.createElement('article');
+        card.className = 'card';
+        card.innerHTML = `
+          <div class="card-head">
+            <div class="q-number">${index + 1}</div>
+            <div class="scenario">${q.scenario}</div>
+          </div>
+          <div class="card-body">
+            <div class="choices">
+              ${q.choices.map((choice, cIndex) => `
+                <label class="choice">
+                  <input type="radio" name="question-${index}" value="${cIndex}">
+                  <div>
+                    <strong>${choice.label}</strong>
+                    <span>${choice.note}</span>
+                  </div>
+                </label>
+              `).join('')}
+            </div>
+            <div class="actions">
+              <button class="btn-primary" data-action="check" data-index="${index}">Check Answer</button>
+              <button class="btn-secondary" data-action="reveal" data-index="${index}">Reveal Answer</button>
+            </div>
+            <div class="feedback" id="feedback-${index}"></div>
+          </div>
+        `;
+        quizEl.appendChild(card);
+      });
+    }
+
+    function getSelectedValue(index) {
+      const checked = document.querySelector(`input[name="question-${index}"]:checked`);
+      return checked ? Number(checked.value) : null;
+    }
+
+    function showFeedback(index, mode = 'check') {
+      const q = questions[index];
+      const feedback = document.getElementById(`feedback-${index}`);
+      const selected = getSelectedValue(index);
+      const correctLabel = q.choices[q.correct].label;
+
+      if (mode === 'check' && selected === null) {
+        feedback.className = 'feedback show incorrect';
+        feedback.innerHTML = 'Pick an answer first. The quiz cannot read minds yet.';
+        return false;
+      }
+
+      const isCorrect = selected === q.correct;
+      feedback.className = `feedback show ${mode === 'reveal' || isCorrect ? 'correct' : 'incorrect'}`;
+
+      if (mode === 'reveal') {
+        feedback.innerHTML = `
+          <strong>Answer revealed.</strong><br>
+          <span class="answer-pill">${correctLabel}</span>
+          <div style="margin-top:10px;">${q.explanation}</div>
+        `;
+        return selected === q.correct;
+      }
+
+      feedback.innerHTML = isCorrect
+        ? `<strong>Correct.</strong><br><span class="answer-pill">${correctLabel}</span><div style="margin-top:10px;">${q.explanation}</div>`
+        : `<strong>Not quite.</strong><br><span class="answer-pill">Correct answer: ${correctLabel}</span><div style="margin-top:10px;">${q.explanation}</div>`;
+
+      return isCorrect;
+    }
+
+    function gradeAll() {
+      let answered = 0;
+      let correct = 0;
+
+      questions.forEach((_, index) => {
+        const selected = getSelectedValue(index);
+        if (selected !== null) answered += 1;
+        const result = showFeedback(index, 'check');
+        if (selected !== null && result) correct += 1;
+      });
+
+      scoreBox.style.display = 'block';
+      scoreText.textContent = `You got ${correct} out of ${questions.length} correct. Answered: ${answered} of ${questions.length}.`;
+      scoreBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+
+    function showAllAnswers() {
+      questions.forEach((_, index) => showFeedback(index, 'reveal'));
+      scoreBox.style.display = 'none';
+    }
+
+    function resetQuiz() {
+      document.querySelectorAll('input[type="radio"]').forEach(input => { input.checked = false; });
+      document.querySelectorAll('.feedback').forEach(box => {
+        box.className = 'feedback';
+        box.innerHTML = '';
+      });
+      scoreBox.style.display = 'none';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    document.addEventListener('click', (event) => {
+      const button = event.target.closest('button[data-action]');
+      if (!button) return;
+
+      const index = Number(button.dataset.index);
+      const action = button.dataset.action;
+
+      if (action === 'check') showFeedback(index, 'check');
+      if (action === 'reveal') showFeedback(index, 'reveal');
+    });
+
+    document.getElementById('gradeAllBtn').addEventListener('click', gradeAll);
+    document.getElementById('showAllBtn').addEventListener('click', showAllAnswers);
+    document.getElementById('resetBtn').addEventListener('click', resetQuiz);
+
+    renderQuiz();
+  </script>
+</body>
+</html>
